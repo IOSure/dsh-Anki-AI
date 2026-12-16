@@ -1,3 +1,7 @@
+# Verification record — package identity rename / 2026-12-16
+
+The npm package identity, DSH client bundle id and installation patch name move from `@nanoshiki/dsh-anki` to `@iosure/dsh-anki-ai`. The service namespace `ankiWorkspace`, AI tool `anki`, panel key `anki-workspace`, patch entry id `local-anki` and default `data/anki-workspace` directory are unchanged, so the collection is reused rather than migrated. Existing `@nanoshiki/dsh-anki` installations must disable the old package and install the new one with the same `dataDir`; the README upgrade steps cover the migration. Repository metadata points to `IOSure/dsh-Anki-AI`. Tests, the release verifier and the manifest guard assert the new identity; the historical sections below intentionally keep the old names.
+
 ## Review card management
 
 Regression tests exercise editing before and after reveal, grading the edited card, rejecting stale tokens and conflicting revisions, and deleting one sibling or the last card of a note in an isolated native collection.

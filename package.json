@@ -1,5 +1,5 @@
 {
-  "name": "@nanoshiki/dsh-anki",
+  "name": "@iosure/dsh-anki-ai",
   "version": "2.3.0",
   "type": "module",
   "description": "dsh-Anki-AI: native Anki workspace for DeepSeek Harness with isolated headless Anki core and shared AI operations.",

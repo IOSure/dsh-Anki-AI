@@ -4,7 +4,7 @@
   <p>在 DeepSeek Harness 里制卡、复习，也能让 AI 帮你整理同一份牌库。</p>
   <p>
     <a href="https://github.com/IOSure/dsh-Anki-AI/releases/latest"><img src="https://img.shields.io/github/v/release/IOSure/dsh-Anki-AI?label=GitHub%20Release" alt="GitHub 最新版本"></a>
-    <a href="https://www.npmjs.com/package/@nanoshiki/dsh-anki"><img src="https://img.shields.io/npm/v/%40nanoshiki%2Fdsh-anki?label=npm" alt="npm 当前版本"></a>
+    <a href="https://www.npmjs.com/package/@iosure/dsh-anki-ai"><img src="https://img.shields.io/npm/v/%40iosure%2Fdsh-anki-ai?label=npm" alt="npm 当前版本"></a>
     <a href="https://github.com/IOSure/dsh-Anki-AI/actions/workflows/test.yml"><img src="https://github.com/IOSure/dsh-Anki-AI/actions/workflows/test.yml/badge.svg" alt="测试状态"></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-356548" alt="AGPL-3.0-or-later"></a>
   </p>
@@ -17,7 +17,7 @@ dsh-Anki-AI 是独立开发的 DSH 插件。每个 DSH 配置都有自己的牌�
 
 ## 快速开始
 
-1. **安装插件。** 在 DSH 插件管理器中添加包名 `@nanoshiki/dsh-anki`，或下载预构建的 [dsh-anki.tgz](https://github.com/IOSure/dsh-Anki-AI/releases/latest/download/dsh-anki.tgz) 并在管理器中导入。GitHub 和 npm 的可用版本见页首徽章。
+1. **安装插件。** 在 DSH 插件管理器中添加包名 `@iosure/dsh-anki-ai`，或下载预构建的 [dsh-anki.tgz](https://github.com/IOSure/dsh-Anki-AI/releases/latest/download/dsh-anki.tgz) 并在管理器中导入。GitHub 和 npm 的可用版本见页首徽章。
 2. **启用 Anki。** 首次安装时将 `dataDir`、`pythonPath`、`ankiPackages` 留空，即可使用当前配置的私有牌库和内置运行时。按管理器提示刷新或重启，从 DSH 侧栏打开 **Anki**。
 3. **试着做一张卡。** 在「牌组」中新建一个牌组，点右上角「＋ 制卡」，选好牌组和笔记类型，填入正反面并保存。回到概览，点击该牌组旁的「开始复习」。
 
@@ -75,7 +75,7 @@ dsh-Anki-AI 是独立开发的 DSH 插件。每个 DSH 配置都有自己的牌�
 <summary><b>升级或从旧包名迁移</b></summary>
 
 1. 等同步结束，禁用旧插件并等待后台进程退出。记下原来的 `dataDir` 并备份整个数据目录。
-2. 已使用 `@nanoshiki/dsh-anki` 的用户可直接更新同一个包。若旧包名为 `@local/dsh-anki` 或 `@local/dsh-anki-workspace`，请保持旧包禁用或卸载旧包，保留数据目录，再安装新包。避免同时启用两份插件。
+2. 已使用 `@iosure/dsh-anki-ai` 的用户可直接更新同一个包。若旧包名为 `@nanoshiki/dsh-anki`、`@local/dsh-anki` 或 `@local/dsh-anki-workspace`，请保持旧包禁用或卸载旧包，保留数据目录，再安装新包。避免同时启用两份插件。
 3. 在同一个 DSH 配置里沿用原来的 `dataDir`。清空旧的 `ankiPackages` 和 `pythonPath` 覆盖项即可使用内置核心。重新启用后，到「浏览」确认笔记和牌组。
 
 </details>
@@ -102,6 +102,6 @@ dsh-Anki-AI 是独立集成，与 Anki 官方项目无隶属关系。插件采�
 
 dsh-Anki-AI brings flashcard editing, scheduled reviews and an activity dashboard to DeepSeek Harness. The sidebar and the `anki` AI tool share a private collection for each DSH profile. A bundled headless Anki core lets you study offline and optionally sync your collection and media through AnkiWeb.
 
-**Install** on Windows x64 or macOS 12+ (Intel and Apple Silicon) with DSH `^0.2.1-rc.2`. Add `@nanoshiki/dsh-anki` in the DSH plugin manager or import the [prebuilt release package](https://github.com/IOSure/dsh-Anki-AI/releases/latest/download/dsh-anki.tgz). Leave the runtime and data paths empty for a first installation. Open **Anki** in the sidebar and choose **EN** in the top bar.
+**Install** on Windows x64 or macOS 12+ (Intel and Apple Silicon) with DSH `^0.2.1-rc.2`. Add `@iosure/dsh-anki-ai` in the DSH plugin manager or import the [prebuilt release package](https://github.com/IOSure/dsh-Anki-AI/releases/latest/download/dsh-anki.tgz). Leave the runtime and data paths empty for a first installation. Open **Anki** in the sidebar and choose **EN** in the top bar.
 
 **Upgrading** from either legacy `@local` package? Wait for sync, disable the old plugin, let its worker exit and back up the whole data directory. Keep the same directory when enabling the new package. Full uploads replace the cloud collection and full downloads replace the local collection. Both require confirmation in the UI.

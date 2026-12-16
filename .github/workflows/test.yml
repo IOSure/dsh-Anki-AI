@@ -55,7 +55,7 @@ jobs:
         run: |
           npm pack --silent --pack-destination "$RUNNER_TEMP"
           mkdir "$RUNNER_TEMP/relocated"
-          tar -xzf "$RUNNER_TEMP"/nanoshiki-dsh-anki-*.tgz -C "$RUNNER_TEMP/relocated"
+          tar -xzf "$RUNNER_TEMP"/iosure-dsh-anki-ai-*.tgz -C "$RUNNER_TEMP/relocated"
           node tests/self-contained-smoke.mjs "$RUNNER_TEMP/relocated/package"
           node --input-type=module <<'NODE' >> "$GITHUB_ENV"
           import { macBundle } from './macos/bundle.js';
@@ -72,6 +72,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dsh-anki-macos-windows
-          path: ${{ runner.temp }}/nanoshiki-dsh-anki-*.tgz
+          path: ${{ runner.temp }}/iosure-dsh-anki-ai-*.tgz
           if-no-files-found: error
           compression-level: 0

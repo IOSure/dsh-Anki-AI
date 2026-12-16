@@ -38,7 +38,7 @@ ELECTRON_RUN_AS_NODE=1 DSH_INSTALL_DIR="<DSH>/resources/app.asar/dsh" \
 
 ## 必须保持的不变量
 
-- **数据与身份**：包名 `@nanoshiki/dsh-anki`（2.0.0 起；1.4.x 及更早为 `@local/dsh-anki`）、服务/命名空间 `ankiWorkspace`、AI 工具 `anki`、面板 `anki-workspace`、默认数据目录 `<profileContext.dir>/data/anki-workspace` 不要随意改动；改包名视为新身份，必须同时提供迁移说明与不删数据目录的步骤。
+- **数据与身份**：包名 `@iosure/dsh-anki-ai`（此前为 `@nanoshiki/dsh-anki`；2.0.0 前为 `@local/dsh-anki`）、服务/命名空间 `ankiWorkspace`、AI 工具 `anki`、面板 `anki-workspace`、默认数据目录 `<profileContext.dir>/data/anki-workspace` 不要随意改动；改包名视为新身份，必须同时提供迁移说明与不删数据目录的步骤。
 - **牌库安全**：测试与 CI 只能使用隔离的临时牌库；**提交里绝不能包含**真实牌库、媒体、备份、DPAPI 凭据、会话记录、构建缓存或个人路径。
 - **同步安全**：全量上传/下载必须保留明确的一次性确认；AI 与自动同步都不能代替用户确认方向。
 - **许可与来源**：升级或新增内置核心/依赖时，必须同时更新 `core-lock.json`、`core-sha256.json` 与 `third-party-licenses/`，并在 Release 中提供对应源码；不得只更新二进制。
@@ -49,7 +49,7 @@ ELECTRON_RUN_AS_NODE=1 DSH_INSTALL_DIR="<DSH>/resources/app.asar/dsh" \
 1. 提升 `package.json` 的版本，并同步测试里的版本断言。
 2. 跑完整检查，构建 `pnpm pack` 产物，执行 `tests/verify_release.py`。
 3. 通过 PR 合并后再创建 Release；Release 资产包含安装包 `.tgz`、对应源码与 Python 依赖源码。
-4. 同一版本还要 `npm publish`（包名 `@nanoshiki/dsh-anki`，`publishConfig.access: public`）；市场靠 npm `latest` 检测更新，漏发 npm 会让已安装用户收不到更新。
+4. 同一版本还要 `npm publish`（包名 `@iosure/dsh-anki-ai`，`publishConfig.access: public`）；市场靠 npm `latest` 检测更新，漏发 npm 会让已安装用户收不到更新。
 5. **每个 Release 必须同时附上不带版本号的 `dsh-anki.tgz`**（与版本化安装包内容一致）。市场条目和 README 的稳定链接 `releases/latest/download/dsh-anki.tgz` 都依赖它；只传带版本号的文件，稳定链接会在下次发版后 404。
 6. 要让稳定链接指向该版本，Release 不能是 draft 或 pre-release。
 7. 既然稳定链接已固定，**发新版不需要再向 awesome-dsh-plugin 提交 PR**，只需发布带同名资产的 Release。

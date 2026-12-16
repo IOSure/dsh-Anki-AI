@@ -48,7 +48,7 @@ function flatten(tree) {
 }
 test('native main/sidebar registration, baseline React only, locale file parity', async () => {
   const f = fixture();
-  assert.equal(f.bundle.id, '@nanoshiki/dsh-anki');
+  assert.equal(f.bundle.id, '@iosure/dsh-anki-ai');
   assert.deepEqual(f.required, ['react']);
   assert.equal(f.registered[0].meta.key, 'anki-workspace');
   assert.equal(f.registered[1].meta.id, 'anki-workspace');
@@ -63,12 +63,12 @@ test('native main/sidebar registration, baseline React only, locale file parity'
 test('renamed package, native bundle and installer identity remain aligned', async () => {
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const patch = await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
-  assert.equal(manifest.name, '@nanoshiki/dsh-anki');
+  assert.equal(manifest.name, '@iosure/dsh-anki-ai');
   assert.equal(manifest.version, '2.3.0');
   assert.equal(manifest.repository.url, 'git+https://github.com/IOSure/dsh-Anki-AI.git');
   assert.equal(fixture().bundle.id, manifest.name);
   assert.match(patch, /^\s+- id: local-anki$/m);
-  assert.match(patch, /^\s+name: '@nanoshiki\/dsh-anki'$/m);
+  assert.match(patch, /^\s+name: '@iosure\/dsh-anki-ai'$/m);
   assert.doesNotMatch(patch, /dsh-anki-workspace|local-anki-workspace/);
 });
 test('raw Connection RPC endpoint and exact success envelope', async () => {

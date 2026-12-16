@@ -2,7 +2,7 @@
  * Locale dictionaries are inlined because this artifact has no bundler/runtime JSON loader.
  * Keep these dictionaries in sync with locale/en.json and locale/zh.json. */
 window.__ModuleLoader__.load({
-  id: '@nanoshiki/dsh-anki',
+  id: '@iosure/dsh-anki-ai',
   factory(require) {
     'use strict';
     const React = require('react');
