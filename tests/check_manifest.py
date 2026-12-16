@@ -43,8 +43,8 @@ def check_manifest():
         fail('package must be publishable to the npm registry')
     if (manifest.get('publishConfig') or {}).get('access') != 'public':
         fail('publishConfig.access must stay public for an unscoped install')
-    if not manifest.get('repository', {}).get('url', '').endswith('github.com/NanoShiki/dsh-anki.git'):
-        fail('repository must point at NanoShiki/dsh-anki so the catalog can map the npm package')
+    if not manifest.get('repository', {}).get('url', '').endswith('github.com/IOSure/dsh-Anki-AI.git'):
+        fail('repository must point at IOSure/dsh-Anki-AI')
     return manifest
 
 

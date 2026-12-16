@@ -13,7 +13,7 @@ const extract = promisify(execFile);
 export function macBundle(root, arch = process.arch, cache = join(homedir(), 'Library', 'Caches', 'dsh-anki')) {
   const assets = join(root, 'macos');
   const hashes = JSON.parse(readFileSync(join(assets, 'sha256.json'), 'utf8'))[arch];
-  if (!hashes) throw new Error('DSH Anki requires an arm64 or x64 macOS host.');
+  if (!hashes) throw new Error('dsh-Anki-AI requires an arm64 or x64 macOS host.');
   const directory = join(cache, arch + '-' + hashes.python + '-' + hashes.core);
   return {
     python: join(directory, 'python', 'bin', 'python3.13'),

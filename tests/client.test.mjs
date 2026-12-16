@@ -65,7 +65,7 @@ test('renamed package, native bundle and installer identity remain aligned', asy
   const patch = await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
   assert.equal(manifest.name, '@nanoshiki/dsh-anki');
   assert.equal(manifest.version, '2.3.0');
-  assert.equal(manifest.repository.url, 'git+https://github.com/NanoShiki/dsh-anki.git');
+  assert.equal(manifest.repository.url, 'git+https://github.com/IOSure/dsh-Anki-AI.git');
   assert.equal(fixture().bundle.id, manifest.name);
   assert.match(patch, /^\s+- id: local-anki$/m);
   assert.match(patch, /^\s+name: '@nanoshiki\/dsh-anki'$/m);

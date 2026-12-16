@@ -2,9 +2,9 @@
   "name": "@nanoshiki/dsh-anki",
   "version": "2.3.0",
   "type": "module",
-  "description": "Native DSH Anki workspace with isolated headless Anki core and shared AI operations.",
+  "description": "dsh-Anki-AI: native Anki workspace for DeepSeek Harness with isolated headless Anki core and shared AI operations.",
   "license": "AGPL-3.0-or-later",
-  "repository": { "type": "git", "url": "git+https://github.com/NanoShiki/dsh-anki.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/IOSure/dsh-Anki-AI.git" },
   "publishConfig": { "access": "public" },
   "exports": {
     ".": "./index.js",

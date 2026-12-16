@@ -30,7 +30,7 @@ with tarfile.open(archive, 'r:gz') as release:
     assert len(files['package/LICENSE']) > 30000
     manifest = json.loads(files['package/package.json'])
     assert manifest['name'] == '@nanoshiki/dsh-anki' and manifest['version'] == '2.3.0'
-    assert manifest['repository']['url'] == 'git+https://github.com/NanoShiki/dsh-anki.git'
+    assert manifest['repository']['url'] == 'git+https://github.com/IOSure/dsh-Anki-AI.git'
     assert b"id: '@nanoshiki/dsh-anki'," in files['package/client.js']
     assert b"name: '@nanoshiki/dsh-anki'" in files['package/cordis.patch.yml']
     assert b'id: local-anki\n' in files['package/cordis.patch.yml']

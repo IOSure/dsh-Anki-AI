@@ -1434,7 +1434,7 @@ main[data-page=decks]>.anki-scroll{flex:1;min-height:0;max-height:none}
       const scope = h('div',{className:'anki-row'},h('div',{className:'anki-scope-label'},t('deck'),' ',h(Choice,{'aria-label':t('deck'),value:deckId,disabled:busy,onChange:e=>chooseDeck(e.target.value)},!deckId || tab==='browse' ? h('option',{value:''},tab==='review'?t('chooseDeck'):t('allDecks')) : null,deckOptions)),tab==='browse' && noteSearch);
       const titles = {overview:'todayOverview',decks:'decks',browse:'browse',add:'add',review:'review'};
       return h('div',{ref:workspaceElement,className:'dsh-anki','data-mode':prefs.mode || 'light',lang:language,style:{'--accent':accent,'--on-accent':'#fff'}},h('style',null,CSS),h('div',{className:'dsh-anki-wrap'},
-        h('header',{className:'anki-top'},h('strong',{className:'anki-brand'},'DSH Anki'),
+        h('header',{className:'anki-top'},h('strong',{className:'anki-brand'},'dsh-Anki-AI'),
           h('nav',{className:'anki-pages','aria-label':t('title')},...['overview','decks','browse'].map(id=>button(t(id),()=>changeTab(id),{key:id,disabled:working,'aria-current':tab===id?'page':undefined}))),
           h('div',{className:'anki-tools'},button('＋ '+t('quickAdd'),()=>changeTab('add'),{className:'dsh-anki-primary'}),
             h('div',{className:'anki-theme'},h('i',{'aria-hidden':true}),h(Choice,{value:accent,'aria-label':t('theme'),onChange:e=>preference('accent',e.target.value)},

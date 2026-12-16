@@ -2,7 +2,7 @@
 
 ## This integration / 本集成
 
-The DSH Anki Workspace source is licensed under **GNU AGPL version 3 or later**, with the full license in [LICENSE](<LICENSE>). Source files are shipped in the package; preserve notices and provide corresponding source when required, including applicable network-use obligations. This integration is independent and is not endorsed by the Anki or DSH projects. A local subprocess or RPC boundary is not an exemption from licensing obligations.
+The dsh-Anki-AI source is licensed under **GNU AGPL version 3 or later**, with the full license in [LICENSE](<LICENSE>). Source files are shipped in the package; preserve notices and provide corresponding source when required, including applicable network-use obligations. This integration is independent and is not endorsed by the Anki or DSH projects. A local subprocess or RPC boundary is not an exemption from licensing obligations.
 
 本集成源代码采用 GNU AGPL 第 3 版或更新版本，完整文本见上述链接。分发时保留许可说明，并按适用条款提供对应源代码；网络使用相关义务同样需要考虑。独立进程或 RPC 边界不自动免除许可义务。
 
