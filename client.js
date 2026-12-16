@@ -9,6 +9,8 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
     const NS = 'ankiWorkspace';
     const PANEL_ID = 'anki-workspace';
+    const SIDEBAR_TAB_ID = '@iosure/dsh-anki-ai/anki-workspace';
+    const SIDEBAR_KIND = 'anki-workspace';
     const en = {
       modified: "Recently modified", created: "Recently created", sort: "Sort notes",
       overview: "Overview",
@@ -33,6 +35,7 @@ window.__ModuleLoader__.load({
       collapse: "Collapse",
       expand: "Expand",
       panel: 'Anki-AI', title: 'Anki workspace', subtitle: 'Your local collection. A little progress, every day.',
+      openingSidebar: 'Opening in the sidebar…',
       refresh: 'Refresh', loading: 'Loading collection…', working: 'Working…', retry: 'Retry', dismiss: 'Dismiss',
       notes: 'Notes', cards: 'Cards', decks: 'Decks', allDecks: 'All decks', new: 'New', learn: 'Learning', due: 'Due', total: 'Total',
       noDecks: 'No decks yet. Create your first deck below.', deckName: 'Deck name', deckPlaceholder: 'e.g. Languages::Japanese',
@@ -132,6 +135,7 @@ window.__ModuleLoader__.load({
       collapse: "折叠",
       expand: "展开",
       panel: 'Anki-AI', title: 'Anki 工作区', subtitle: '本地收藏，每天积累一点进步。',
+      openingSidebar: '正在侧边栏中打开…',
       refresh: '刷新', loading: '正在加载收藏…', working: '正在处理…', retry: '重试', dismiss: '关闭',
       notes: '笔记', cards: '卡片', decks: '牌组', allDecks: '所有牌组', new: '新卡片', learn: '学习中', due: '待复习', total: '总计',
       noDecks: '暂无牌组，在下方创建第一个牌组。', deckName: '牌组名称', deckPlaceholder: '例如：语言::日语',
@@ -367,6 +371,21 @@ main[data-page=decks]>.anki-scroll{flex:1;min-height:0;max-height:none}
   [data-box=heatmap] :is(.anki-months,.anki-heat){width:min(100%,max(30%,calc((100cqh - 106px)*7.57)))}
 }
 @container anki-content (max-width:780px){.anki-sync-strip{margin-top:12px}.anki-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* The right Sidebar gives the workspace a bounded, resizable pane of its own. */
+.dsh-anki-sidewrap{display:flex;flex:1 1 auto;min-width:0;min-height:0;height:100%;overflow:hidden}
+.dsh-anki-sidewrap>.dsh-anki{flex:1 1 auto;width:100%;padding:14px 14px 12px}
+.dsh-anki-sidewrap>.dsh-anki>.dsh-anki-wrap{padding-inline:0}
+.dsh-anki-opening{display:flex;flex:1 1 auto;align-items:center;justify-content:center;height:100%;color:var(--dsw-alias-label-secondary);font:13px system-ui,-apple-system,sans-serif}
+@container (max-width:430px){
+  .dsh-anki .anki-top{gap:6px;padding:7px 0}
+  .dsh-anki .anki-brand{font-size:17px}
+  .dsh-anki .anki-pages{width:100%}
+  .dsh-anki .anki-pages button{flex:1 1 auto}
+  .dsh-anki .anki-tools{margin-left:0}
+  .dsh-anki .anki-months{display:none}
+  .dsh-anki .anki-pagehead{margin:9px 0;gap:6px}
+  .dsh-anki .anki-heading-tools{width:100%}
+}
 `;
 
     function Glyph({ name, size = 17 }) {
@@ -1453,6 +1472,22 @@ main[data-page=decks]>.anki-scroll{flex:1;min-height:0;max-height:none}
                 onPoll:checkOverviewSync, onSettled:syncSettled
               }))));
     }
+    function SidebarWorkspace(props) {
+      return h('div', { className: 'dsh-anki-sidewrap' }, h(Workspace, props));
+    }
+    /* The sidebar.panellist row is owned by the shell and always selects a
+     * main panel. This launcher turns that selection into a right Sidebar tab
+     * when a Session is available, and keeps the old main-panel workspace as
+     * the no-Session fallback. */
+    function AnkiLauncher({ launch, ctx, t, api, account, deckAction }) {
+      const fallback = launch.fallback;
+      const wasFallback = React.useRef(fallback);
+      wasFallback.current = fallback;
+      React.useEffect(() => { if (!fallback) launch.open(); }, []);
+      React.useEffect(() => () => { if (wasFallback.current) launch.fallback = false; }, []);
+      if (fallback) return h(Workspace, { ctx, t, api, account, deckAction });
+      return h('div', { className: 'dsh-anki-opening', role: 'status' }, t('openingSidebar'));
+    }
     return {
       inject: ['slots', 'layout', 'locale', 'connection'],
       apply(ctx) {
@@ -1491,7 +1526,67 @@ main[data-page=decks]>.anki-scroll{flex:1;min-height:0;max-height:none}
           }
           return result.value;
         };
-        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS, inject: () => ({ ctx, t, api, account, deckAction }) }, Workspace));
+        const service = (name) => typeof ctx.get === 'function' ? ctx.get(name) : ctx[name];
+        const rightbar = service('sidebarRight');
+        const rightbarTabs = service('sidebarRightTabs');
+        const canUseSidebar = Boolean(rightbar && rightbarTabs
+          && typeof rightbar.openTab === 'function' && typeof rightbarTabs.register === 'function');
+        const workspaceInject = () => ({ ctx, t, api, account, deckAction });
+        const launch = {
+          fallback: false,
+          attempting: false,
+          timer: null,
+          unsubscribe: null,
+          stopAttempt() {
+            if (this.timer !== null) { clearTimeout(this.timer); this.timer = null; }
+            if (this.unsubscribe !== null) {
+              try { this.unsubscribe(); } catch (_) { /* already disposed */ }
+              this.unsubscribe = null;
+            }
+            this.attempting = false;
+          },
+          open() {
+            if (!canUseSidebar || this.fallback || this.attempting) return;
+            this.attempting = true;
+            try { ctx.layout.selectPanel(null); }
+            catch (_) { this.attempting = false; this.fallback = true; return; }
+            const attempt = () => {
+              if (!this.attempting) return;
+              const mounted = rightbar.mounted;
+              if (mounted && typeof mounted.getSnapshot === 'function' && !mounted.getSnapshot()) return;
+              try { rightbar.openTab(SIDEBAR_KIND); }
+              catch (_) { return; }
+              this.stopAttempt();
+            };
+            const mounted = rightbar.mounted;
+            if (mounted && typeof mounted.subscribe === 'function') this.unsubscribe = mounted.subscribe(attempt);
+            this.timer = setTimeout(() => {
+              if (!this.attempting) return;
+              const info = ctx.layout.panelInfo;
+              const active = info && typeof info.getSnapshot === 'function' ? info.getSnapshot().activePanelId : undefined;
+              if (active !== null && active !== undefined) { this.stopAttempt(); return; }
+              this.fallback = true;
+              this.stopAttempt();
+              try { ctx.layout.selectPanel(PANEL_ID); } catch (_) { /* keep conversation */ }
+            }, 1000);
+            attempt();
+          },
+        };
+        if (canUseSidebar) {
+          ctx.effect(() => rightbarTabs.register({
+            id: SIDEBAR_TAB_ID,
+            kind: SIDEBAR_KIND,
+            title: () => t('panel'),
+          }), 'anki-workspace: right sidebar tab type');
+          ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+            name: 'sidebar.right.pane.tab', key: SIDEBAR_TAB_ID, locale: NS, inject: workspaceInject,
+          }, SidebarWorkspace));
+        }
+        ctx.effect(() => () => launch.stopAttempt(), 'anki-workspace: right sidebar launch');
+        ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main', key: PANEL_ID, locale: NS,
+          inject: () => ({ ...workspaceInject(), launch }),
+        }, canUseSidebar ? AnkiLauncher : Workspace));
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: 15, label: () => t('panel'), locale: NS }, Icon));
       }
     };

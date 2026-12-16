@@ -6,6 +6,7 @@
   "panel": "Anki-AI",
   "title": "Anki workspace",
   "subtitle": "Your local collection. A little progress, every day.",
+  "openingSidebar": "Opening in the sidebar…",
   "refresh": "Refresh",
   "loading": "Loading collection…",
   "working": "Working…",

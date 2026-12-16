@@ -46,6 +46,67 @@ function flatten(tree) {
   if (!tree || typeof tree !== 'object') return [];
   return [tree, ...tree.children.flat(Infinity).flatMap(flatten)];
 }
+function sidebarFixture() {
+  let bundle, currentValues = [], index = 0, timerId = 0;
+  const timers = new Map(), registered = [], calls = [], opened = [], panels = [], tabTypes = [];
+  const React = {
+    createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+    Fragment: 'fragment',
+    useState(initial) { const position = index++; return [position in currentValues ? currentValues[position] : initial, () => {}]; },
+    useRef: (value) => ({ current: value }), useEffect() {}, useId: () => 'test', useSyncExternalStore() {},
+  };
+  const DOMParser = class { parseFromString() { return { createElement() { return { content: {}, set innerHTML(value) {} }; } }; } };
+  vm.runInNewContext(source, {
+    DOMParser,
+    setTimeout: (callback, delay) => { const id = ++timerId; timers.set(id, { callback, delay }); return id; },
+    clearTimeout: (id) => { timers.delete(id); },
+    window: { __ModuleLoader__: { load: (value) => { bundle = value; } } },
+  });
+  let mountedValue, panelInfo = { activePanelId: 'anki-workspace' };
+  const mountedListeners = new Set();
+  const mounted = {
+    getSnapshot: () => mountedValue,
+    subscribe(listener) { mountedListeners.add(listener); return () => mountedListeners.delete(listener); },
+  };
+  const rightbar = { mounted, openTab: (kind) => { opened.push(kind); } };
+  const rightbarTabs = { register: (definition) => { tabTypes.push(definition); return () => {}; } };
+  const definition = bundle.factory(() => React);
+  const ctx = {
+    effect: (fn) => fn(),
+    locale: {
+      register() { return () => {}; },
+      bind: () => (key) => key, subscribe: () => () => {}, getSnapshot: () => ({ revision: 1 }),
+    },
+    slots: { inject: (_slot, fn) => fn(), register: (meta, component) => registered.push({ meta, component }) },
+    connection: { rpc: { call: async (...args) => { calls.push(args); return { ok: true, value: {} }; } } },
+    layout: {
+      selectPanel(id) { panels.push(id); panelInfo = { activePanelId: id }; },
+      panelInfo: { getSnapshot: () => panelInfo },
+    },
+    get(name) {
+      if (name === 'sidebarRight') return rightbar;
+      if (name === 'sidebarRightTabs') return rightbarTabs;
+      return undefined;
+    },
+  };
+  definition.apply(ctx);
+  return {
+    registered, calls, opened, panels, tabTypes, React,
+    main: registered.find((entry) => entry.meta.name === 'main'),
+    tab: registered.find((entry) => entry.meta.name === 'sidebar.right.pane.tab'),
+    mount(sessionId) { mountedValue = sessionId; for (const listener of [...mountedListeners]) listener(); },
+    advance(ms) {
+      for (const [id, timer] of [...timers]) {
+        if (timer.delay <= ms) { timers.delete(id); timer.callback(); }
+      }
+    },
+    render(values) {
+      index = 0; currentValues = values;
+      return this.main.component(this.main.meta.inject());
+    },
+    panel() { return panelInfo.activePanelId; },
+  };
+}
 test('native main/sidebar registration, baseline React only, locale file parity', async () => {
   const f = fixture();
   assert.equal(f.bundle.id, '@iosure/dsh-anki-ai');
@@ -60,11 +121,53 @@ test('native main/sidebar registration, baseline React only, locale file parity'
     assert.deepEqual(JSON.parse(JSON.stringify(f.dictionaries[language])), expected);
   }
 });
+test('the Anki-AI button opens a right Sidebar tab when a Session is available', () => {
+  const f = sidebarFixture();
+  assert.equal(f.main.component.name, 'AnkiLauncher');
+  assert.equal(f.tab.meta.key, '@iosure/dsh-anki-ai/anki-workspace');
+  assert.deepEqual(f.tabTypes.map((type) => [type.id, type.kind]), [
+    ['@iosure/dsh-anki-ai/anki-workspace', 'anki-workspace'],
+  ]);
+  assert.equal(f.tabTypes[0].title(), 'panel');
+  const { launch } = f.main.meta.inject();
+  launch.open();
+  assert.deepEqual(f.panels, [null]);
+  assert.deepEqual(f.opened, []);
+  f.mount('session-1');
+  assert.deepEqual(f.opened, ['anki-workspace']);
+  assert.equal(launch.attempting, false);
+  assert.equal(launch.fallback, false);
+});
+test('without a Session the launcher falls back to the main workspace', () => {
+  const f = sidebarFixture();
+  const { launch } = f.main.meta.inject();
+  launch.open();
+  assert.deepEqual(f.panels, [null]);
+  f.advance(1000);
+  assert.equal(launch.fallback, true);
+  assert.deepEqual(f.panels, [null, 'anki-workspace']);
+  assert.equal(f.render().type.name, 'Workspace');
+});
+test('a user navigating away during launch is not pulled back to Anki', () => {
+  const f = sidebarFixture();
+  const { launch } = f.main.meta.inject();
+  launch.open();
+  f.panels.length = 0;
+  f.main.meta.inject().ctx.layout.selectPanel('plugins');
+  f.advance(1000);
+  assert.equal(launch.fallback, false);
+  assert.deepEqual(f.panels, ['plugins']);
+});
+test('the right Sidebar integration is optional and preserves the old main registration', () => {
+  const f = fixture();
+  assert.equal(f.registered.find((entry) => entry.meta.name === 'main').component.name, 'Workspace');
+  assert.equal(f.registered.some((entry) => entry.meta.name === 'sidebar.right.pane.tab'), false);
+});
 test('renamed package, native bundle and installer identity remain aligned', async () => {
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const patch = await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
   assert.equal(manifest.name, '@iosure/dsh-anki-ai');
-  assert.equal(manifest.version, '2.3.0');
+  assert.equal(manifest.version, '2.4.0');
   assert.equal(manifest.repository.url, 'git+https://github.com/IOSure/dsh-Anki-AI.git');
   assert.equal(fixture().bundle.id, manifest.name);
   assert.match(patch, /^\s+- id: local-anki$/m);

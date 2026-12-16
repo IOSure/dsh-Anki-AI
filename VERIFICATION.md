@@ -2,6 +2,10 @@
 
 The npm package identity, DSH client bundle id and installation patch name move from `@nanoshiki/dsh-anki` to `@iosure/dsh-anki-ai`. The service namespace `ankiWorkspace`, AI tool `anki`, panel key `anki-workspace`, patch entry id `local-anki` and default `data/anki-workspace` directory are unchanged, so the collection is reused rather than migrated. Existing `@nanoshiki/dsh-anki` installations must disable the old package and install the new one with the same `dataDir`; the README upgrade steps cover the migration. Repository metadata points to `IOSure/dsh-Anki-AI`. Tests, the release verifier and the manifest guard assert the new identity; the historical sections below intentionally keep the old names.
 
+## 2.4.0 right Sidebar workspace
+
+The left **Anki-AI** button now opens the Anki workspace as a right Sidebar page tab when a conversation is selected, and falls back to the existing main-panel workspace when no session is available. The tab registers through `ctx.sidebarRightTabs` and the `sidebar.right.pane.tab` slot; the launcher cancels cleanly when the user navigates elsewhere before the tab opens. The client suite passed 92 tests, including four new sidebar tests. The running DSH `0.3.0-rc.2` client was inspected with Slot discovery and showed the `@iosure/dsh-anki-ai/anki-workspace` tab body registered. Real-Chromium fixtures using the actual Workspace markup and CSS covered 300/380/480 px wide side panes at 600 and 1000 px heights. The authenticated DSH desktop click remains an owner acceptance step. Only client UI, locale strings, manifest metadata, tests and documentation changed; collection/RPC/tool identities and backend files are unchanged.
+
 ## Review card management
 
 Regression tests exercise editing before and after reveal, grading the edited card, rejecting stale tokens and conflicting revisions, and deleting one sibling or the last card of a note in an isolated native collection.
